@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMR Score Calculator — Paper + OMR Viewer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>OMR Score Calculator</h1>
+      <span class="subtitle">Question Paper (PDF/Photo) + Live OMR</span>
+    </div>
+    <div class="controls">
+      <label class="field">
+        <span>Questions</span>
+        <input type="number" id="totalQuestions" value="100" min="1" max="250" />
+      </label>
+      <label class="field">
+        <span>+ Marks</span>
+        <input type="number" id="posMarks" value="2" step="0.25" />
+      </label>
+      <label class="field">
+        <span>- Marks</span>
+        <input type="number" id="negMarks" value="0.66" step="0.01" min="0" />
+      </label>
+      <label class="field">
+        <span>Gemini API Key</span>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off" />
+      </label>
+      <button id="buildBtn" class="btn primary">Sheet बनाएं</button>
+      <button id="themeBtn" class="btn" title="Theme बदलें">🌓</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Panel: Question Paper / Reference Photo & PDF Viewer -->
+    <section class="panel viewer-panel">
+      <div class="panel-header">
+        <div class="tabs">
+          <button class="tab active" data-target="paperViewer">📄 Question Paper</button>
+          <button class="tab" data-target="omrPhotoViewer">🖼️ OMR / Answer Key Photo</button>
+        </div>
+        <div class="upload-group">
+          <label class="btn small">
+            Paper (PDF/Photo)
+            <input type="file" id="paperInput" accept="application/pdf,image/*" hidden />
+          </label>
+          <label class="btn small">
+            OMR/Key (PDF/Photo)
+            <input type="file" id="omrPhotoInput" accept="application/pdf,image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="paperViewer" class="viewer-box active">
+        <div class="placeholder" id="paperPlaceholder">
+          <p>यहाँ अपना <strong>Question Paper (PDF या Photo)</strong> अपलोड करें</p>
+          <span>ताकि आप बिना बार-बार स्क्रीन बदले बगल में OMR भर सकें।</span>
+        </div>
+        <iframe id="paperPdfFrame" class="media-frame hidden"></iframe>
+        <div id="paperImgWrap" class="img-wrap hidden">
+          <img id="paperImg" alt="Question Paper" />
+        </div>
+      </div>
+
+      <div id="omrPhotoViewer" class="viewer-box">
+        <div class="placeholder" id="omrPhotoPlaceholder">
+          <p>यहाँ अपनी भरी हुई <strong>OMR Sheet या Answer Key (Photo/PDF)</strong> खोलें</p>
+          <span>इसे देखकर आसानी से नीचे/बगल में उत्तर मिलान करें।</span>
+        </div>
+        <iframe id="omrPdfFrame" class="media-frame hidden"></iframe>
+        <div id="omrImgWrap" class="img-wrap hidden">
+          <img id="omrImg" alt="OMR or Answer Key" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Interactive OMR & Answer Key Matcher -->
+    <section class="panel omr-panel">
+      <div class="panel-header">
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="student">1. अपने उत्तर (OMR)</button>
+          <button class="mode-btn" data-mode="key">2. Answer Key भरें</button>
+        </div>
+        <div class="action-btns">
+          <button id="aiKeyBtn" class="btn small" type="button">🤖 AI Key</button>
+          <button id="calcBtn" class="btn primary small" type="button">Result देखें</button>
+          <button id="resetBtn" class="btn danger small" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="resultBar" class="result-bar hidden">
+        <div class="stat"><span>कुल अंक</span><strong id="finalScore">0</strong></div>
+        <div class="stat correct"><span>सही</span><strong id="correctCount">0</strong></div>
+        <div class="stat wrong"><span>गलत</span><strong id="wrongCount">0</strong></div>
+        <div class="stat skip"><span>छोड़े</span><strong id="skipCount">0</strong></div>
+      </div>
+
+      <div class="omr-legend">
+        <span id="modeHint">अभी आप <strong>अपने उत्तर (Student OMR)</strong> भर रहे हैं।</span>
+        <span id="aiStatus" class="ai-status"></span>
+      </div>
+
+      <div id="omrGrid" class="omr-grid"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
